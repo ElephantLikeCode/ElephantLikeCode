@@ -1,0 +1,67 @@
+name: Contribution snake
+
+'on':
+  push:
+    branches: [main]
+    paths: [.github/workflows/snake.yml]
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+concurrency: profile-snake
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b
+        with:
+          github_user_name: ElephantLikeCode
+          outputs: |
+            dist/snake.svg?color_snake=#ff8069&color_dots=#eeeefb,#c2b4fa,#9579ed,#7050d1,#4c3299
+            dist/snake-dark.svg?palette=github-dark&color_snake=#ff997e&color_dots=#282746,#425698,#497fbd,#4bc8bd,#76ffe4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: snakes
+          path: dist/*.svg
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: generate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: snakes
+          path: dist
+      - uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd
+        with:
+          script: |
+            const { readFileSync } = require('node:fs')
+            const { git } = github.rest
+            const repo = context.repo
+            const ref = 'heads/profile-assets'
+            let head
+            try {
+              head = (await git.getRef({ ...repo, ref })).data.object.sha
+            } catch (e) {
+              if (e.status !== 404) throw e
+            }
+            const base_tree = head
+              ? (await git.getCommit({ ...repo, commit_sha: head })).data.tree.sha
+              : undefined
+            const tree = ['snake.svg', 'snake-dark.svg'].map(path => ({
+              path, mode: '100644', type: 'blob', content: readFileSync('dist/' + path, 'utf8')
+            }))
+            const { data: next } = await git.createTree({ ...repo, base_tree, tree })
+            if (next.sha === base_tree) return core.info('No changes')
+            const { data: commit } = await git.createCommit({
+              ...repo, message: 'Update contribution snakes', tree: next.sha, parents: head ? [head] : []
+            })
+            if (head) await git.updateRef({ ...repo, ref, sha: commit.sha, force: false })
+            else await git.createRef({ ...repo, ref: 'refs/' + ref, sha: commit.sha })
