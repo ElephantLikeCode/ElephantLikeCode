@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="./harbour.png">
-  <img width="100%" src="./night-shift.gif" alt="Shenghe Sun · ElephantLikeCode — a pixel elephant coding by the water, with Macau Tower and Marina Bay under one moon.">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./harbour.png?v=2">
+  <img width="100%" src="./night-shift.gif?v=2" alt="Shenghe Sun · ElephantLikeCode — a pixel elephant coding by the water, with Macau Tower and Marina Bay under one moon.">
 </picture>
 
 <p align="center">
@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://100elephants.top/"><img src="./portfolio.png" width="160" alt="Portfolio"></a>
-  <a href="https://100elephants.top/#publications"><img src="./paper.png" width="160" alt="Publications"></a>
+  <a href="https://100elephants.top/#publications"><img src="./paper.png?v=2" width="160" alt="Publications"></a>
   <a href="https://github.com/ElephantLikeCode/blog2"><img src="./blog.png" width="160" alt="Blog source code"></a>
 </p>
 
