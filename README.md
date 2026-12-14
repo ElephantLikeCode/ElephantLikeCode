@@ -4,9 +4,10 @@
 </picture>
 
 <p align="center">
-  Hi, I’m <strong>Shenghe (大象)</strong>. I’m into AI, CTFs, and making pixels move with Python.<br>
+  Hi, I’m <strong>Shenghe (大象)</strong>. I’m into AI, software engineering, and cybersecurity.<br>
   <a href="https://github.com/ElephantLikeCode/blog2">Blog source</a> &nbsp;·&nbsp;
-  <a href="https://100elephants.top/">Website</a>
+  <a href="https://100elephants.top/">Website</a> &nbsp;·&nbsp;
+  <a href="https://github.com/ElephantLikeCode?tab=achievements">GitHub Achievements</a>
 </p>
 
 <picture>
@@ -15,24 +16,11 @@
 </picture>
 
 <p align="center">
-  <a href="https://github.com/ElephantLikeCode/ElephantLikeCode/blob/main/harbour.py"><code>harbour.py</code></a> &nbsp;·&nbsp;
-  <a href="https://github.com/ElephantLikeCode/ElephantLikeCode/blob/main/tool_walk.py"><code>tool_walk.py</code></a> &nbsp;·&nbsp;
-  <a href="https://github.com/ElephantLikeCode/ElephantLikeCode/commits/main/"><img align="absmiddle" src="https://img.shields.io/github/last-commit/ElephantLikeCode/ElephantLikeCode?style=flat-square&amp;label=last%20commit&amp;labelColor=292241&amp;color=68eaca" alt="Profile repository commit history"></a>
+  <a href="https://github.com/DenverCoder1/github-readme-streak-stats"><img width="350" src="https://streak-stats.demolab.com/?user=ElephantLikeCode&amp;theme=tokyonight&amp;hide_border=true&amp;card_width=445&amp;card_height=170&amp;ring=72ECD9&amp;fire=FF997E" alt="Total contributions, current streak and longest streak"></a>
+  <a href="https://github.com/ryo-ma/github-profile-trophy"><img width="421" src="https://trophy.ryglcloud.net/?username=ElephantLikeCode&amp;theme=tokyonight&amp;column=3&amp;row=1&amp;margin-w=8&amp;no-frame=true&amp;title=Commits,Experience,Stars" alt="Community trophies for commits, experience and stars"></a>
 </p>
 
-<details>
-<summary>🐘 How does the elephant walk?</summary>
-
-The elephant moves four pixels per frame. As it approaches each icon, the distance between them determines how high the icon jumps. At the edge of the screen, the elephant wraps around to the left.
-
-To render both loops, clone <a href="https://github.com/ElephantLikeCode/ElephantLikeCode">this repository</a> and run these commands from its root with Python 3.10 or later.
-
-```sh
-python -m pip install "Pillow>=10.1" numpy
-python harbour.py
-python tool_walk.py
-```
-
-The GIFs and still images appear in `build/`. To change the text on the skyline, edit `PROMPTS` in `harbour.py`.
-
-</details>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ElephantLikeCode/ElephantLikeCode/profile-assets/snake-dark.svg">
+  <img width="100%" src="https://raw.githubusercontent.com/ElephantLikeCode/ElephantLikeCode/profile-assets/snake.svg" alt="A snake following my GitHub contribution calendar">
+</picture>
