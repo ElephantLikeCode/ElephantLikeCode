@@ -4,21 +4,38 @@
 </picture>
 
 <p align="center">
-  Hi, I’m <strong>Shenghe (大象)</strong>. I study AI at the <strong>National University of Singapore</strong>.<br>
-  I work on visual reasoning and build tools for CTF practice.
+  Hi, I’m <strong>Shenghe (大象)</strong>. I’m pursuing a master’s in AI at the <strong>National University of Singapore</strong>.<br>
+  I build software, play CTF with friends, and explore where AI and cybersecurity meet.
 </p>
 
 <p align="center">
   <a href="https://100elephants.top/"><img src="./portfolio.png" width="160" alt="Portfolio"></a>
-  <a href="https://aclanthology.org/2026.findings-acl.850/"><img src="./paper.png" width="160" alt="Chain-of-Procedure · Findings of ACL 2026"></a>
+  <a href="https://100elephants.top/#publications"><img src="./paper.png" width="160" alt="Publications"></a>
   <a href="https://github.com/ElephantLikeCode/blog2"><img src="./blog.png" width="160" alt="Blog source code"></a>
 </p>
+
+<h3 align="center">Selected projects</h3>
+
+<p align="center">
+  <a href="https://100elephants.top/#project-ctf"><img src="./ctf.png" width="246" alt="CTF training at the University of Macau · Automated repair grading"></a>
+  <a href="https://100elephants.top/#project-learning"><img src="./courses.png" width="246" alt="Trilingual learning at CEM · From manuals to courses"></a>
+  <a href="https://100elephants.top/#project-agents"><img src="./ev-gate.png" width="246" alt="EV-Gate at NUS · Can AI weigh evidence?"></a>
+</p>
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./tool-walk.png">
+  <img width="100%" src="./tool-walk.gif" alt="Tools I use · Python, TypeScript, React, Node.js, Docker and SQLite">
+</picture>
 
 <details>
 <summary>🐘 Why are Macau and Singapore in the same window?</summary>
 
-I studied computer science at the University of Macau before moving to Singapore for my master’s. I wanted a desk with a view of both cities.
+I wanted a desk with a view of both places I’ve studied.
 
-In Macau, my friends and I played CTF together. A teammate and I later built a <a href="https://100elephants.top/#project-ctf">training platform</a> that checks whether a fix keeps the software working. In Singapore, I’m studying <a href="https://100elephants.top/#project-agents">how AI weighs evidence</a> in security reports.
+At the **University of Macau**, I studied computer science and formed a CTF team with friends. A teammate and I later built a training platform that checks whether a fix keeps the software working. During my internship at CEM, I built a platform that turns technical manuals into interactive courses in Chinese, English and Portuguese.
+
+Now at **NUS**, I’m studying how AI can tell whether the evidence in a security report supports its conclusions.
+
+I’ve also collaborated on <a href="https://aclanthology.org/2026.findings-acl.850/">Chain-of-Procedure</a> (Findings of ACL 2026). I helped prepare the dataset and wrote Python code to evaluate the models.
 
 </details>
