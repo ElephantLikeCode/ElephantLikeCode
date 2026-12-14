@@ -4,8 +4,12 @@
 </picture>
 
 <p align="center">
-  Hi, I’m <strong>Shenghe (大象)</strong>. I’m into AI, software engineering, and cybersecurity.<br>
-  <a href="https://github.com/ElephantLikeCode/blog2">Blog source</a> &nbsp;·&nbsp;
+  Hi, I’m <strong>Shenghe (大象)</strong>. My interests span AI, software engineering, and cybersecurity.<br>
+  Depending on the project, I can help shape an idea, run experiments, or build the software.
+</p>
+
+<p align="center">
+  <strong><a href="https://100elephants.top/#contact">Get in touch</a></strong> &nbsp;·&nbsp;
   <a href="https://100elephants.top/">Website</a> &nbsp;·&nbsp;
   <a href="https://github.com/ElephantLikeCode?tab=achievements">GitHub Achievements</a>
 </p>
