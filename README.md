@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://course-skills.elephant495532414.chatgpt.site/">Try Course Skills</a></strong> &nbsp;·&nbsp;
+  <strong><a href="https://skills.100elephants.top/">Try Course Skills</a></strong> &nbsp;·&nbsp;
   <a href="https://100elephants.top/#contact">Get in touch</a> &nbsp;·&nbsp;
   <a href="https://100elephants.top/">Website</a>
 </p>
