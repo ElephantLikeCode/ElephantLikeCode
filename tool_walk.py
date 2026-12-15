@@ -13,9 +13,9 @@ INK, MINT = "#100e2e", "#72ffe2"
 # Section, accent, tools and their centres in the wide and stacked layouts.
 GROUPS = (
     ("AI & DATA", MINT, ("Python", "PyTorch", "NumPy", "scikit-learn"),
-     (36, 100, 164, 238), (36, 103, 174, 254)),
+     (34, 97, 159, 234), (36, 103, 174, 254)),
     ("WEB DEV", "#aebaff", ("TypeScript", "React", "Node.js"),
-     (331, 401, 461), (61, 156, 249)),
+     (333, 404, 463), (61, 156, 249)),
     ("SYSTEMS & TOOLS", "#ffc181", ("Java", "Docker", "Git"),
      (523, 583, 640), (61, 156, 249)),
 )
@@ -397,7 +397,7 @@ def signboard(size):
     d = ImageDraw.Draw(sky)
     for left, right, top, title, color, tools in sections(size):
         middle, y = (left + right) // 2, top + 13
-        space = round(lettering(23).getlength(title) / 4) + 11
+        space = round(lettering(26).getlength(title) / 4) + 11
         for start, end in [(left, middle - space), (middle + space, right)]:
             rect(d, start, y, end - start, 1, "#3b3a68")
         for x in (middle - space, middle + space):
@@ -407,10 +407,10 @@ def signboard(size):
     board = sky.resize((size[0] * 2, size[1] * 2), Image.Resampling.NEAREST)
     d = ImageDraw.Draw(board)
     for left, right, top, title, color, tools in sections(size):
-        d.text((left + right, top * 2 + 26), title, anchor="mm", font=lettering(23), fill=color)
+        d.text((left + right, top * 2 + 26), title, anchor="mm", font=lettering(26), fill=color)
         for label, x in tools:
             for y, c in [(67, INK), (66, "#fffbff")]:
-                d.text((x * 2, (top + y) * 2), label, anchor="mm", font=lettering(25), fill=c)
+                d.text((x * 2, (top + y) * 2), label, anchor="mm", font=lettering(28 if size == STACKED else 29), fill=c)
     return board
 
 
