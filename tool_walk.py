@@ -1,7 +1,7 @@
-"""Render the pixel elephant's toolkit walk with Python and Pillow 10.1+."""
+"""Draw a waterfront walk through ten tools. Requires Python 3.10+ and Pillow 10.1+."""
 
 import argparse
-import os
+from functools import lru_cache
 from math import cos, pi, sin, tau
 from pathlib import Path
 from random import Random
@@ -9,10 +9,19 @@ from random import Random
 from PIL import Image, ImageDraw, ImageFont
 
 DEFAULT_OUTPUT = Path(__file__).resolve().parent / "build"
-W, H, FRAMES, FLOOR = 576, 82, 144, 73
-LABELS = ("Python", "TypeScript", "React", "Node.js", "Docker", "SQLite")
-CENTERS = range(58, 526, 92)
-INK, MINT = "#110f31", "#75ffda"
+INK, MINT = "#100e2e", "#72ffe2"
+# Section, accent, tools and their centres in the wide and stacked layouts.
+GROUPS = (
+    ("AI & DATA", MINT, ("Python", "PyTorch", "NumPy", "scikit-learn"),
+     (36, 100, 164, 238), (36, 103, 174, 254)),
+    ("WEB DEV", "#aebaff", ("TypeScript", "React", "Node.js"),
+     (331, 401, 461), (61, 156, 249)),
+    ("SYSTEMS & TOOLS", "#ffc181", ("Java", "Docker", "Git"),
+     (523, 583, 640), (61, 156, 249)),
+)
+# Width, height, horizontal pixels per frame. Each lap ends on a full stride.
+WIDE = (672, 138, 3)
+STACKED = (304, 294, 2)
 
 
 def rect(d, x, y, w, h, c):
@@ -32,86 +41,139 @@ def spark(d, x, y, r, c):
         d.point((x, y), "#fff5d5")
 
 
-def label_font():
-    """Use a local monospace font when possible."""
-    choices = ["consolab.ttf"]
-    if os.environ.get("WINDIR"):
-        choices.append(str(Path(os.environ["WINDIR"]) / "Fonts" / "consolab.ttf"))
-    choices.append("DejaVuSansMono-Bold.ttf")
-    for name in choices:
+def blend(a, b, t):
+    return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+
+
+def sections(size):
+    if size == STACKED:
+        for i, (title, color, labels, _, centres) in enumerate(GROUPS):
+            yield 12, size[0] - 13, i * 78, title, color, tuple(zip(labels, centres))
+    else:
+        edges = ((12, 275), (294, 481), (500, 659))
+        for (left, right), (title, color, labels, centres, _) in zip(edges, GROUPS):
+            yield left, right, 0, title, color, tuple(zip(labels, centres))
+
+
+@lru_cache
+def lettering(size):
+    for filename in ("consolab.ttf", "DejaVuSansMono-Bold.ttf", "Menlo.ttc"):
         try:
-            return ImageFont.truetype(name, 13)
+            return ImageFont.truetype(filename, size)
         except OSError:
             continue
-    return ImageFont.load_default(size=13)
+    return ImageFont.load_default(size=size)
 
 
-def scenery():
-    """Draw the fixed sky, hills, ground and tool labels once."""
+def skyline(d, w, sea, rng):
+    """Layer distant windows and a few landmarks between the sky and the pier."""
+    for height, sides, glow in (
+        (17, ("#9d558e", "#ac5b8a", "#894888"), "#ffab96"),
+        (14, ("#513675", "#583978", "#593078"), "#eb89be"),
+        (10, ("#292150", "#312356", "#251e4b"), "#80cade"),
+    ):
+        x = -1
+        while x < w:
+            b = rng.randint(3, 10)
+            h = rng.randint(3, height)
+            col = rng.choice(sides)
+            rect(d, x, sea - h, b, h, col)
+            if rng.random() < 0.42:
+                rect(d, x + 1, sea - h - 2, b - 2, 3, col)
+            for y in range(sea - h + 2, sea - 1, 3):
+                for u in range(x + 1, x + b - 1, 2):
+                    if rng.random() < 0.29:
+                        d.point((u, y), glow)
+            x += b + rng.randrange(3)
+
+    # Macau Tower, the bridge, and the three towers of Marina Bay Sands.
+    x = round(w * (0.113 if w > 400 else 0.224))
+    rect(d, x, sea - 32, 1, 32, "#32215b")
+    rect(d, x, sea - 32, 1, 2, "#ffd8af")
+    for off, half, h, c in (
+        (26, 1, 5, "#3a235c"), (23, 3, 4, "#372258"),
+        (22, 5, 2, "#ffc493"), (21, 5, 1, "#39265f"),
+        (20, 4, 1, "#8ccae3"), (19, 2, 3, "#28234e"),
+        (17, 1, 17, "#20194d"),
+    ):
+        rect(d, x - half, sea - off, 2 * half + 1, h, c)
+    rect(d, x + 1, sea - 16, 1, 13, "#ec8eaa")
+    x = w // 2
+    for a in (x - 23, x + 23):
+        for u in (-17, -12, -7, 7, 12, 17):
+            d.line((a, sea - 21, a + u, sea - 6), "#ed94b2")
+        rect(d, a - 1, sea - 23, 3, 23, "#31215a")
+        rect(d, a - 1, sea - 23, 1, 18, "#88c6ed")
+        rect(d, a, sea - 24, 1, 2, "#ffd794")
+    rect(d, x - 53, sea - 7, 106, 4, "#241c48")
+    rect(d, x - 51, sea - 7, 102, 1, "#84a4e2")
+    for j in range(-48, 50, 6):
+        d.point((x + j, sea - 8), "#fff0bf")
+    x = round(w * 0.868)
+    for j in (-13, 0, 13):
+        a = x + j
+        d.polygon([(a - 4, sea - 18), (a + 3, sea - 18),
+                   (a + 5, sea), (a - 6, sea)], "#281e52")
+        for off in range(3, 18, 3):
+            rect(d, a - 3, sea - off, 6, 1, "#72518c")
+            rect(d, a - 3, sea - off, 2, 1, "#ffba90")
+        rect(d, a + 3, sea - 17, 1, 15, "#70a4d7")
+    d.polygon([(x - 24, sea - 22), (x + 24, sea - 22),
+               (x + 20, sea - 18), (x - 20, sea - 18)], "#36255f")
+    rect(d, x - 23, sea - 22, 47, 1, "#ffd0a3")
+    rect(d, x - 19, sea - 20, 38, 1, "#83d5e6")
+    rect(d, x + 15, sea - 24, 5, 2, "#523374")
+    rect(d, 0, sea - 2, w, 2, "#17183f")
+
+
+def scenery(size):
+    w, h, _ = size
+    floor, sea = h - 10, h - 25
     rng = Random(46)
-    im = Image.new("RGB", (W, H))
+    im = Image.new("RGB", (w, h))
     d = ImageDraw.Draw(im)
-    for y in range(H):
-        t = min(1, y / 69) ** 2
-        rect(
-            d, 0, y, W, 1, (14 + round(t * 85), 17 + round(27 * t), 49 + round(89 * t))
-        )
-    for i in range(135):
-        x, y = rng.randrange(W), rng.randrange(61)
-        if any(
-            abs(x - a) < 17 and y < 30 or abs(x - a) < 34 and 30 <= y < 46
-            for a in CENTERS
-        ):
+    stops = (
+        (0, (10, 13, 38)), (sea - 56, (24, 22, 60)), (sea - 40, (43, 31, 82)),
+        (sea - 25, (99, 52, 125)), (sea - 12, (227, 102, 155)),
+        (sea, (251, 171, 120)), (sea + 1, (80, 55, 126)), (floor, (26, 29, 68)),
+    )
+    for (lo, a), (hi, b) in zip(stops, stops[1:]):
+        for y in range(lo, hi):
+            rect(d, 0, y, w, 1, blend(a, b, (y - lo) / (hi - lo)))
+
+    for _ in range(w * sea // 300):
+        x, y = rng.randrange(w), rng.randrange(sea - 20)
+        if any(7 < y - top < 19 or 59 <= y - top < 77 or
+               (21 <= y - top < 59 and any(abs(x - u) < 20 for _, u in tools))
+               for _, _, top, _, _, tools in sections(size)):
             continue
-        d.point((x, y), rng.choice(["#664894", "#5071ab", "#c586bf", "#9384db"]))
-    for x in [18, 101, 199, 297, 376, 481, 555]:
-        spark(d, x, rng.randrange(6, 30), 1, "#7e6fb1")
-    for j, color in enumerate(["#452e7b", "#2f215d", "#1d1b48"]):
-        for x in range(W):
-            y = round(
-                58
-                + 5 * j
-                + 4 * cos(x / 15 + 2 * j)
-                + 2 * sin(x / 7)
-                + 2 * sin(x / 37 + j)
-            )
-            rect(d, x, y, 1, H - y, color)
-        for x in range(-5, W, 7):
-            y = rng.randint(55, 63) + 4 * j
-            if rng.random() < 0.65:
-                for k in range(0, 14, 3):
-                    r = 1 + k // 4
-                    d.polygon(
-                        [(x, y + k), (x - r, y + k + 4), (x + r, y + k + 4)], color
-                    )
-                rect(d, x, y + 6, 1, 10, color)
-    for x in range(-2, W, 4):
-        y = rng.randrange(67, 74)
-        disc(d, x, y, 7, 8, "#18465a")
-        rect(d, x, y + 1, 2, 1, "#217482")
-        if rng.random() < 0.23:
-            rect(d, x + 1, y - 3, 1, 5, "#4a9e91")
-            rect(d, x, y - 3, 3, 2, rng.choice(["#ef779e", "#ffe895", "#a48efa"]))
-    rect(d, 0, FLOOR, W, H - FLOOR, "#1e1744")
-    rect(d, 0, FLOOR, W, 4, "#2b9c8a")
-    rect(d, 0, FLOOR, W, 1, "#6cdeb0")
-    for x in range(0, W, 3):
-        rect(
-            d,
-            x,
-            FLOOR + rng.randrange(1, 4),
-            rng.randint(2, 5),
-            rng.randint(1, 4),
-            "#1d6069",
-        )
-        rect(d, x, FLOOR + rng.randint(5, 7), 2, 1, "#393066")
-        if rng.random() < 0.35:
-            rect(d, x, FLOOR, 2, 1, "#c7ef99")
-    # Text is rendered at the common baseline for all icons.
-    font = label_font()
-    for x, label in zip(CENTERS, LABELS):
-        d.text((x, 43), label, anchor="ms", font=font, fill=INK)
-        d.text((x, 42), label, anchor="ms", font=font, fill="#f6efff")
+        d.point((x, y), rng.choice(("#413e83", "#53639e", "#806ab4", "#644787")))
+    for i in range(w // 15):
+        x, y = rng.randrange(w), rng.randrange(sea - 27, sea - 10)
+        c = blend(im.getpixel((x, y)), (253, 154, 186), 0.23)
+        rect(d, x, y, rng.randint(5, 33), 1, c)
+        rect(d, x + 5, y - 1, rng.randint(4, 11), 1, c)
+
+    skyline(d, w, sea, rng)
+    # Reflections, then a raised timber boardwalk with strips of light.
+    for i in range(w // 3):
+        x = rng.randrange(w)
+        tint = rng.choice(("#e987ad", "#a783d4", "#78d7ee", "#ffb488"))
+        for j in range(4):
+            y = sea + rng.randrange(1, 15)
+            col = blend(im.getpixel((x, y)), tuple(bytes.fromhex(tint[1:])), rng.uniform(0.12, 0.7))
+            rect(d, x + rng.randrange(-2, 3), y, rng.randint(1, 6), 1, col)
+    rect(d, 0, floor, w, 10, "#14132f")
+    rect(d, 0, floor, w, 1, "#8ae4d2")
+    rect(d, 0, floor + 1, w, 3, "#406886")
+    rect(d, 0, floor + 4, w, 1, "#223058")
+    for x in range(0, w, 16):
+        d.line((x, floor + 1, x - 3, floor + 3), "#283560")
+        rect(d, x + 2, floor + 6, 13, 1, "#35305f")
+        rect(d, x + 1, floor + 8, 2, 2, "#292452")
+        if x % 64 == 0:
+            rect(d, x + 3, floor + 6, 7, 2, "#705172")
+            rect(d, x + 4, floor + 6, 5, 1, "#ffbf91")
     return im
 
 
@@ -143,6 +205,29 @@ def symbol(d, label, x, y):
                 stroke(u, v, w, h, c)
             stroke(-4, -12, 8, 1, z)
             stroke(-4, -10, 2, 2, INK)
+    elif label == "PyTorch":
+        flame = "#ff6038"
+        d.arc((x - 11, y - 9, x + 11, y + 13), -36, 224, flame, 4)
+        p([(-8, -6), (0, -14), (0, -8), (-6, -2)], flame)
+        disc(d, x + 2, y - 10, 5, 5, "#ff7950")
+        r(-7, 8, 3, 1, "#ff8b56")
+        r(-4, 10, 7, 1, "#ff8b56")
+    elif label == "NumPy":
+        # Three-dimensional grid of tiles on the top and left, N on the right.
+        for i in range(2):
+            for j in range(2):
+                a, b = (i - j) * 6, -13 + (i + j) * 3
+                p([(a, b), (a + 4, b + 2), (a, b + 4), (a - 4, b + 2)], "#76d6f2")
+                a, b = -12 + i * 6, -5 + i * 3 + j * 7
+                p([(a, b), (a + 4, b + 2), (a + 4, b + 7), (a, b + 5)], "#519bde")
+        p([(1, 1), (4, -1), (9, 5), (9, -4), (12, -6), (12, 7),
+           (9, 9), (4, 3), (4, 12), (1, 14)], "#84b5ff")
+    elif label == "scikit-learn":
+        # Two intersecting lobes of the blue and orange mark.
+        disc(d, x - 15, y - 4, 16, 15, "#55bada")
+        p([(-13, -2), (-6, -8), (3, -7), (8, 0), (0, 6), (-7, 9)], "#55bada")
+        disc(d, x - 3, y - 11, 18, 18, "#ff9f36")
+        p([(-6, -5), (0, -9), (8, -3), (6, 7), (-2, 10), (-8, 7), (-8, 0)], "#ff9f36")
     elif label == "TypeScript":
         r(-11, -11, 22, 22, "#387ae1")
         r(-10, -11, 20, 1, "#75c3ff")
@@ -153,19 +238,6 @@ def symbol(d, label, x, y):
             for k in range(6):
                 if row & (32 >> k):
                     r(2 + k, j - 2, 1, 1, "#ffffff")
-    elif label == "React":
-        for a in [0, pi / 3, -pi / 3]:
-            pts = []
-            for k in range(81):
-                u, v = 13 * cos(tau * k / 80), 4.5 * sin(tau * k / 80)
-                pts.append(
-                    (
-                        x + round(u * cos(a) - v * sin(a)),
-                        y + round(v * cos(a) + u * sin(a)),
-                    )
-                )
-            d.line(pts, "#65eafa", width=1)
-        disc(d, x - 2, y - 2, 5, 5, "#7cf4ff")
     elif label == "Node.js":
         p([(0, -13), (11, -7), (11, 6), (0, 12), (-11, 6), (-11, -7)], "#96e56a")
         p([(0, -10), (9, -5), (9, 5), (0, 10), (-9, 5), (-9, -5)], "#193541")
@@ -201,39 +273,53 @@ def symbol(d, label, x, y):
         r(-13, 1, 21, 1, "#9be4ff")
         r(-10, 4, 2, 2, INK)
         r(-8, 8, 9, 1, "#2983e5")
-    else:
-        r(-10, -10, 17, 21, "#3866be")
-        r(-9, -10, 15, 15, "#67c7f4")
-        r(-9, -10, 14, 5, "#a0eaff")
-        p(
-            [
-                (-5, 10),
-                (-2, -2),
-                (3, -9),
-                (8, -12),
-                (12, -12),
-                (11, -6),
-                (7, -2),
-                (10, -3),
-                (7, 2),
-                (2, 4),
-                (6, 4),
-                (2, 7),
-                (-3, 7),
-            ],
-            "#c8f5ff",
-        )
-        d.line(
-            [(x - 5, y + 11), (x - 3, y + 4), (x + 2, y - 3), (x + 9, y - 10)],
-            "#243266",
-            width=2,
-        )
+    elif label == "Java":
+        for pts, tint in (
+            ([(1, -14), (1, -12), (-4, -8), (-4, -6), (-1, -3)], "#ff7643"),
+            ([(6, -10), (2, -7), (1, -5), (2, -3), (1, -1)], "#ff9356"),
+        ):
+            d.line([(x + a, y + b) for a, b in pts], tint, 2)
+        blue = "#63c7ff"
+        d.arc((x - 9, y - 1, x + 7, y + 3), -16, 263, blue, 2)
+        d.arc((x + 3, y, x + 11, y + 6), -93, 95, blue, 2)
+        for dy, half in ((3, 6), (6, 5), (9, 12), (11, 9)):
+            d.arc((x - half - 1, y + dy - 2, x + half - 1, y + dy + 2),
+                  2, 178, "#8cdbff" if dy < 8 else blue, 2)
+    elif label == "Git":
+        p([(-13, -1), (-1, -13), (1, -13), (13, -1), (13, 1),
+           (1, 13), (-1, 13), (-13, 1)], "#ff664e")
+        d.line((x - 7, y - 8, x + 4, y + 3), INK, 2)
+        r(-3, -4, 2, 11, INK)
+        for u, v in [(-2, -4), (4, 2), (-2, 6)]:
+            disc(d, x + u - 2, y + v - 2, 5, 5, INK)
 
 
-def elephant(d, x, n):
-    # Each pair of legs and the curled trunk follow their own walking cycle.
-    k = tau * n / 12
-    h = FLOOR - 24 - round(abs(sin(k)))
+@lru_cache
+def badge(label):
+    """Cache each sprite. Render thin orbits and tiny lettering at display scale."""
+    tile = Image.new("RGBA", (36, 36))
+    if label != "React":
+        symbol(ImageDraw.Draw(tile), label, 18, 18)
+    tile = tile.resize((72, 72), Image.Resampling.NEAREST)
+    d = ImageDraw.Draw(tile)
+    if label == "React":
+        for a in (0, pi / 3, -pi / 3):
+            points = []
+            for k in range(91):
+                u, v = 27 * cos(tau * k / 90), 10 * sin(tau * k / 90)
+                points.append((36 + round(u * cos(a) - v * sin(a)),
+                               36 + round(v * cos(a) + u * sin(a))))
+            d.line(points, "#66e5fb", width=3)
+        disc(d, 32, 32, 9, 9, "#83f3ff")
+    elif label == "scikit-learn":
+        d.text((38, 36), "learn", fill="#ffffff", font=lettering(14), anchor="mm")
+    return tile
+
+
+def elephant(d, x, n, floor):
+    # Opposite pairs of legs alternate as the backpack bobs and the trunk curls.
+    k = tau * n / 8
+    h = floor - 24 - round(abs(sin(k)))
 
     def e(u, v, w, z, c):
         disc(d, x + u, h + v, w, z, c)
@@ -242,15 +328,15 @@ def elephant(d, x, n):
         rect(d, x + u, h + v, w, z, c)
 
     lilac, blue, shade = "#b4c6ff", "#918de8", "#6864bc"
-    disc(d, x - 16, FLOOR - 1, 32, 4, "#15465b")
+    disc(d, x - 16, floor - 1, 32, 4, "#15465b")
     # Tail and feet.
     d.line(
         [(x - 11, h + 13), (x - 17, h + 16), (x - 19, h + 14 + round(sin(k)))], INK, 3
     )
     d.line([(x - 11, h + 13), (x - 17, h + 16), (x - 19, h + 14 + round(sin(k)))], blue)
     for j, (u, phase) in enumerate([(-10, pi), (2, 0), (-12, 0), (1, pi)]):
-        px = x + u + round(2 * cos(k + phase))
-        z = FLOOR - round(max(0, sin(k + phase)) * 2)
+        px = x + u + round(4 * cos(k + phase))
+        z = floor - round(max(0, -sin(k + phase)) * 3)
         rect(d, px, z - 8, 7, 8, INK)
         rect(d, px + 1, z - 7, 5, 6, blue if j >= 2 else "#574d9c")
         if j >= 2:
@@ -273,7 +359,7 @@ def elephant(d, x, n):
     r(2, 1, 7, 1, "#8aeaff")
     r(9, 3, 2, 1, "#e2efff")
     r(6, 12, 4, 2, "#fb86b6")
-    if n % 47 in (15, 16):
+    if n % 59 in (22, 23):
         r(8, 10, 4, 1, INK)
     else:
         r(8, 6, 4, 6, INK)
@@ -305,53 +391,82 @@ def elephant(d, x, n):
     r(13, 15, 2, 1, shade)
 
 
-def render(output_dir):
-    """Write the first frame and looping GIF to the selected directory."""
-    base = scenery()
-    frames = []
-    for n in range(FRAMES):
-        im = base.copy()
-        d = ImageDraw.Draw(im)
-        x = (24 + 4 * n) % W
-        for label, u in zip(LABELS, CENTERS):
-            diff = u - x
-            lift = round(max(0, 1 - abs(diff) / 23) * 4)
-            symbol(d, label, u, 18 - lift)
-            if abs(diff) < 23:
-                spark(d, u - 18, 11 - lift, round(lift / 2), "#ffdd9f")
-                spark(d, u + 17, 22 - lift, round(lift / 2), MINT)
-        # Duplicate the elephant at the seam so it wraps without disappearing.
-        for u in (x - W, x, x + W):
-            if -23 <= u <= W + 23:
-                elephant(d, u, n)
-        frames.append(im)
-    # Use one palette to prevent shifts in the sky between frames.
-    palette = frames[0].quantize(256, dither=0)
-    frames = [
-        f.quantize(palette=palette, dither=0).resize(
-            (2 * W, 2 * H), Image.Resampling.NEAREST
-        )
-        for f in frames
-    ]
+def signboard(size):
+    """Set the text once at output resolution so longer names stay readable."""
+    sky = scenery(size)
+    d = ImageDraw.Draw(sky)
+    for left, right, top, title, color, tools in sections(size):
+        middle, y = (left + right) // 2, top + 13
+        space = round(lettering(23).getlength(title) / 4) + 11
+        for start, end in [(left, middle - space), (middle + space, right)]:
+            rect(d, start, y, end - start, 1, "#3b3a68")
+        for x in (middle - space, middle + space):
+            spark(d, x, y, 2, color)
+        for x in (left, right):
+            rect(d, x - 1, y - 1, 3, 3, "#6e689f")
+    board = sky.resize((size[0] * 2, size[1] * 2), Image.Resampling.NEAREST)
+    d = ImageDraw.Draw(board)
+    for left, right, top, title, color, tools in sections(size):
+        d.text((left + right, top * 2 + 26), title, anchor="mm", font=lettering(23), fill=color)
+        for label, x in tools:
+            for y, c in [(67, INK), (66, "#fffbff")]:
+                d.text((x * 2, (top + y) * 2), label, anchor="mm", font=lettering(25), fill=c)
+    return board
+
+
+def frame(board, size, n):
+    w, h, speed = size
+    n %= w // speed
+    x = (36 + speed * n) % w
+    layer = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(layer)
+    out = board.copy()
+    for _, _, top, _, color, tools in sections(size):
+        for label, u in tools:
+            distance = abs(u - x)
+            t = max(0, 1 - distance / 25)
+            lift = round(4 * sin(pi * t / 2) ** 2)
+            y = top + 41 - lift
+            tile = badge(label)
+            out.paste(tile, (2 * u - 36, 2 * y - 36), tile)
+            if lift:
+                spark(d, u - 19, y - 8, lift // 2, "#ffdd9f")
+                spark(d, u + 18, y + 6, lift // 2, color)
+    for u in (x - w, x, x + w):
+        if -28 <= u <= w + 28:
+            elephant(d, u, n, h - 10)
+            for j in (0, 1, 2):
+                offset = (n + 5 * j) % 8
+                if offset < 6:
+                    d.point((u - 17 - 2 * offset, h - 12 - j - offset // 2),
+                            ("#fff3a1", "#ff9c78", "#adbcfe")[offset // 2])
+    layer = layer.resize(board.size, Image.Resampling.NEAREST)
+    out.paste(layer, mask=layer)
+    return out
+
+
+def render(output_dir, size, still=False):
+    """Write a reduced-motion still and a looping walk with identical lettering."""
     output_dir.mkdir(parents=True, exist_ok=True)
-    frames[0].save(output_dir / "tool-walk.png", optimize=True)
-    frames[0].save(
-        output_dir / "tool-walk.gif",
-        save_all=True,
-        append_images=frames[1:],
-        loop=0,
-        duration=70,
-        disposal=1,
-        optimize=True,
+    stem = "tool-walk-mobile" if size == STACKED else "tool-walk"
+    board = signboard(size)
+    first = frame(board, size, 0)
+    palette = first.quantize(256, dither=0)
+    first.save(output_dir / (stem + ".png"), optimize=True)
+    if still:
+        return
+    frames = (frame(board, size, n).quantize(palette=palette, dither=0)
+              for n in range(1, size[0] // size[2]))
+    first.quantize(palette=palette, dither=0).save(
+        output_dir / (stem + ".gif"), save_all=True, append_images=frames,
+        loop=0, duration=50 if size == WIDE else 70, disposal=1, optimize=True,
     )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--output-dir",
-        type=Path,
-        default=DEFAULT_OUTPUT,
-        help="Where to write the GIF and PNG (default: build next to this script)",
-    )
-    render(parser.parse_args().output_dir)
+    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--still", action="store_true", help="Preview both layouts as PNGs only")
+    args = parser.parse_args()
+    for layout in (WIDE, STACKED):
+        render(args.output_dir, layout, args.still)

@@ -15,8 +15,10 @@
 </p>
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="./tool-walk.png">
-  <img width="100%" src="./tool-walk.gif" alt="Pixel elephant walking past Python, TypeScript, React, Node.js, Docker and SQLite.">
+  <source media="(max-width: 640px) and (prefers-reduced-motion: reduce)" srcset="./tool-walk-mobile.png?v=2">
+  <source media="(max-width: 640px)" srcset="./tool-walk-mobile.gif?v=2">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./tool-walk.png?v=2">
+  <img width="100%" src="./tool-walk.gif?v=2" alt="Python, PyTorch, NumPy and scikit-learn for AI and data. TypeScript, React and Node.js for the web. Java, Docker and Git for systems and development.">
 </picture>
 
 <p align="center">
