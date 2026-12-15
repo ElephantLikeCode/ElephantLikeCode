@@ -24,7 +24,7 @@
 <p align="center">
   <a href="https://github.com/DenverCoder1/github-readme-streak-stats">
     <picture>
-      <source media="(max-width: 640px)" srcset="https://streak-stats.demolab.com/?user=ElephantLikeCode&amp;hide_border=true&amp;card_width=470&amp;card_height=175&amp;border_radius=8&amp;background=25,11152F,24214B,392461&amp;stroke=595384&amp;ring=75F5D3&amp;fire=FF997D&amp;currStreakNum=FFF1D6&amp;sideNums=FAF8FF&amp;currStreakLabel=75F5D3&amp;sideLabels=C9C7FF&amp;dates=B7B5DA&amp;disable_animations=true">
+      <source media="(max-width: 640px)" srcset="https://streak-stats.demolab.com/?user=ElephantLikeCode&amp;hide_border=true&amp;card_width=470&amp;card_height=175&amp;border_radius=8&amp;background=25%2C11152F%2C24214B%2C392461&amp;stroke=595384&amp;ring=75F5D3&amp;fire=FF997D&amp;currStreakNum=FFF1D6&amp;sideNums=FAF8FF&amp;currStreakLabel=75F5D3&amp;sideLabels=C9C7FF&amp;dates=B7B5DA&amp;disable_animations=true">
       <img width="100%" src="https://streak-stats.demolab.com/?user=ElephantLikeCode&amp;hide_border=true&amp;card_width=846&amp;card_height=170&amp;border_radius=8&amp;background=25,11152F,24214B,392461&amp;stroke=595384&amp;ring=75F5D3&amp;fire=FF997D&amp;currStreakNum=FFF1D6&amp;sideNums=FAF8FF&amp;currStreakLabel=75F5D3&amp;sideLabels=C9C7FF&amp;dates=B7B5DA&amp;disable_animations=true" alt="Total contributions, current streak and longest streak">
     </picture>
   </a>
